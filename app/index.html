@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ValenTime</title>
+<meta name="description" content="Timbre ton arrivée et ton départ, saisis ta pause de midi, vois ton heure de départ prévue et ton solde d’heures.">
+<meta name="theme-color" content="#0a1c17">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ValenTime">
+<link rel="preload" href="../fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="../vt.js"></script>
+<style>
+@font-face{font-family:Jost;font-weight:400;font-display:swap;src:url(../fonts/jost-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(../fonts/jost-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:500;font-display:swap;src:url(../fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:600;font-display:swap;src:url(../fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2")}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 600px at 12% -8%,var(--g1) 0,transparent 65%),radial-gradient(700px 520px at 105% 35%,var(--g2) 0,transparent 60%),radial-gradient(700px 500px at 40% 110%,var(--g3) 0,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 Jost,"Segoe UI",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+h1,h2,.num{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-variant-numeric:lining-nums tabular-nums;margin:0;line-height:1.05}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
+.gold{background:linear-gradient(135deg,var(--b1),var(--b2) 48%,var(--b3));color:var(--bink);font-weight:500;border-radius:999px;min-height:56px;padding:0 28px;box-shadow:0 12px 30px -14px var(--bsh),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .15s,filter .15s}
+.gold:hover{filter:brightness(1.06)}.gold:active{transform:scale(.98)}
+.ghost{border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 20px;transition:border-color .2s}
+.ghost:hover{border-color:var(--acc)}
+.p{color:var(--hi)}.m{color:var(--neg)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login,#gate{min-height:100vh;display:grid;place-items:center;padding:32px 20px}
+.lg{width:100%;max-width:400px;display:grid;gap:16px;text-align:center}
+.lg img{width:128px;height:128px;margin:0 auto 4px;filter:drop-shadow(0 20px 34px var(--dsh))}
+.lg h1{font-size:44px;font-weight:600}
+.lg>p{margin:0;color:var(--mute)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;border-radius:999px;background:var(--gbg);color:var(--gink);font-weight:500;border:1px solid var(--line)}
+.gbtn:hover{filter:brightness(1.05)}
+.or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:14px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+#lf{display:grid;gap:12px;text-align:left}
+#lErr{margin:0;color:var(--neg);font-size:15px}
+#lErr:empty,#lMsg:empty{display:none}
+#lMsg{margin:0;color:var(--hi);font-size:15px}
+.lalt{margin:0;font-size:15px;color:var(--mute)}
+.lalt button{color:var(--mute);min-height:40px}.lalt button b{color:var(--acc);font-weight:500}
+#gate a.gold{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+#gate .back{color:var(--mute);font-size:15px}
+</style>
+<section id="gate" hidden>
+  <div class="lg">
+    <img src="../icons/icon-512.png" alt="" width="128" height="128">
+    <h1>ValenTime</h1>
+    <p id="gTxt">La connexion se fait dans l’app ValenTime. Télécharge-la pour commencer à timbrer.</p>
+    <a class="gold" id="gWin" href="#">Télécharger pour Windows</a>
+    <button class="gold" type="button" id="gInst" hidden>Installer ValenTime sur ce téléphone</button>
+    <p id="gPhone" hidden>Ouvre le menu du navigateur et choisis « Ajouter à l’écran d’accueil », puis lance ValenTime depuis son icône.</p>
+    <a class="back" href="../">Retour à la page de téléchargement</a>
+  </div>
+</section>
+
+<section id="login" hidden>
+  <div class="lg">
+    <img src="../icons/icon-512.png" alt="" width="128" height="128">
+    <h1>ValenTime</h1>
+    <p>Connecte-toi pour retrouver tes heures sur tous tes appareils.</p>
+    <button class="gbtn" id="gLogin" type="button"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuer avec Google</button>
+    <div class="or">ou</div>
+    <form id="lf" novalidate>
+      <label class="l">Adresse e-mail<input type="email" id="lEmail" autocomplete="email" inputmode="email" required></label>
+      <label class="l">Mot de passe<input type="password" id="lPass" autocomplete="current-password" minlength="6" required></label>
+      <p id="lErr" role="alert"></p><p id="lMsg" role="status"></p>
+      <button class="gold" id="lSubmit" type="submit">Se connecter</button>
+    </form>
+    <p class="lalt"><button type="button" id="lMode">Pas encore de compte ? <b>Créer un compte</b></button></p>
+    <p class="lalt"><button type="button" id="lForgot">Mot de passe oublié ?</button></p>
+  </div>
+</section>
+
+<div id="app" hidden>
+<style>
+header{max-width:1240px;margin:0 auto;padding:20px 20px 0;display:flex;align-items:center;gap:16px}
+header>div{flex:1}
+header h1{font-size:clamp(30px,7vw,38px);font-weight:600;white-space:nowrap}
+#today{display:block;color:var(--mute);font-size:15px;margin-top:4px}
+.icon{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);color:var(--acc)}
+.icon:hover{border-color:var(--acc)}
+</style>
+<header>
+  <div><h1>ValenTime</h1><span id="today"></span></div>
+  <button class="icon" id="opt" aria-label="Réglages"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:22px 20px 36px;display:grid;gap:30px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start;gap:48px;padding-top:30px}}
+.hero{display:flex;flex-direction:column;align-items:center;gap:18px}
+#dial{width:100%;max-width:440px;height:auto;filter:drop-shadow(0 28px 44px var(--dsh))}
+#ticks line,#ticks path{stroke:var(--tick)}
+#punch,#editToday{width:100%;max-width:440px}
+#punch{font-size:18px}
+#punch:disabled{opacity:.55;cursor:wait}
+#punch.hit{animation:hit .5s}
+@keyframes hit{40%{transform:scale(.96);filter:brightness(1.2)}}
+.stats{width:100%;max-width:440px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line)}
+.stats>*{padding:12px 4px;text-align:center;display:grid;align-content:center}
+.stats>*+*{border-left:1px solid var(--line)}
+.stats small{color:var(--mute);font-size:13px}
+.stats b{font:500 29px/1.15 "Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+.stats button:hover b{color:var(--hi)}
+.pause{width:100%;max-width:440px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pause input:disabled{opacity:.4}
+#status{margin:0;text-align:center;color:var(--mute);max-width:440px}
+#status b{color:var(--ink);font-weight:500}
+</style>
+<main>
+<section class="hero">
+  <svg id="dial" viewBox="0 0 400 400" role="img" aria-label="Cadran : heure actuelle et journée de travail">
+    <defs>
+      <radialGradient id="face" cx="50%" cy="38%" r="68%"><stop offset="0" style="stop-color:var(--f1)"/><stop offset=".65" style="stop-color:var(--f2)"/><stop offset="1" style="stop-color:var(--f3)"/></radialGradient>
+      <linearGradient id="bez" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--z1)"/><stop offset=".42" style="stop-color:var(--z2)"/><stop offset=".68" style="stop-color:var(--z3)"/><stop offset="1" style="stop-color:var(--z4)"/></linearGradient>
+      <linearGradient id="arcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a1)"/><stop offset="1" style="stop-color:var(--a2)"/></linearGradient>
+      <filter id="sh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="2.4" flood-opacity=".45"/></filter>
+    </defs>
+    <circle cx="200" cy="200" r="198" fill="url(#bez)"/>
+    <circle cx="200" cy="200" r="187" style="fill:var(--chap)"/>
+    <circle cx="200" cy="200" r="176" fill="none" style="stroke:var(--trk)" stroke-width="9"/>
+    <path id="aRest" fill="none" style="stroke:var(--rest)" stroke-width="9" stroke-linecap="round"/>
+    <path id="aDone" fill="none" stroke="url(#arcg)" stroke-width="9" stroke-linecap="round"/>
+    <path id="aOver" fill="none" style="stroke:var(--over)" stroke-width="9" stroke-linecap="round"/>
+    <circle id="mIn" r="4.5" style="fill:var(--wtx)" visibility="hidden"/>
+    <circle id="mOut" r="5" style="fill:var(--chap);stroke:var(--hi)" stroke-width="2" visibility="hidden"/>
+    <circle cx="200" cy="200" r="168" fill="url(#face)"/>
+    <g id="rays" style="stroke:var(--ray)" stroke-opacity=".03"></g>
+    <circle cx="200" cy="200" r="167.5" fill="none" style="stroke:var(--fb)"/>
+    <g id="ticks"></g>
+    <g font-family="Cormorant Garamond, Georgia, serif" font-weight="600" font-size="31" style="fill:var(--num)" text-anchor="middle">
+      <text x="200" y="111">XII</text><text x="298" y="210">III</text><text x="102" y="210">IX</text>
+    </g>
+    <text id="wl" x="200" y="276" text-anchor="middle" font-family="Jost, sans-serif" font-size="14" style="fill:var(--wlb)">départ prévu</text>
+    <rect x="150" y="284" width="100" height="38" rx="7" style="fill:var(--win);stroke:var(--fb)"/>
+    <text id="wv" x="200" y="312" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-weight="600" font-size="27" style="fill:var(--wtx)">--:--</text>
+    <g id="hH" filter="url(#sh)"><path d="M200 104L192.5 200L200 211Z" style="fill:var(--hA)"/><path d="M200 104L207.5 200L200 211Z" style="fill:var(--hB)"/></g>
+    <g id="hM" filter="url(#sh)"><path d="M200 52L194.5 200L200 211Z" style="fill:var(--hA)"/><path d="M200 52L205.5 200L200 211Z" style="fill:var(--hB)"/></g>
+    <g id="hS" filter="url(#sh)"><line x1="200" y1="234" x2="200" y2="44" style="stroke:var(--sec)" stroke-width="1.6"/><circle cx="200" cy="226" r="4.5" style="fill:var(--sec)"/></g>
+    <circle cx="200" cy="200" r="8.5" fill="url(#bez)"/><circle cx="200" cy="200" r="3" style="fill:var(--chap)"/>
+  </svg>
+
+  <button class="gold" id="punch" disabled>Connexion…</button>
+  <button class="ghost" id="editToday" hidden>Modifier la journée</button>
+
+  <div class="stats">
+    <button id="sIn" aria-label="Modifier l’heure d’arrivée"><small>Arrivée</small><b>—</b></button>
+    <div><small id="pzL">Pause</small><b id="pzV">30 min</b></div>
+    <button id="sOut" aria-label="Modifier l’heure de départ"><small id="sOutL">Départ prévu</small><b>—</b></button>
+  </div>
+  <div class="pause">
+    <label class="l">Début de pause<input type="time" id="tpIn" step="60"></label>
+    <label class="l">Fin de pause<input type="time" id="tpOut" step="60"></label>
+  </div>
+  <p id="status"></p>
+</section>
+
+<style>
+.side{display:grid;gap:22px}
+.card{background:linear-gradient(180deg,var(--c1),var(--c2));border:1px solid var(--line);border-radius:24px;padding:24px}
+.bal .lbl{margin:0;color:var(--mute)}
+#bal{margin-top:4px;font-size:clamp(58px,10vw,88px);line-height:1;color:var(--hi)}
+#bal.neg{color:var(--neg)}
+#balsub{margin:8px 0 20px;color:var(--mute);font-size:15px}
+.wk{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:15px}
+.wk span:first-child{color:var(--mute)}
+.bar{height:6px;border-radius:9px;background:var(--trk);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--b3),var(--hi));border-radius:inherit;transition:width .6s}
+</style>
+<div class="side">
+<section class="card bal">
+  <p class="lbl">Solde d’heures</p>
+  <p class="num" id="bal">+0 h 00</p>
+  <p id="balsub">Aujourd’hui compris</p>
+  <div class="wk"><span>Cette semaine</span><span class="num" id="wkv" style="font-size:20px">0 h 00 sur 0 h 00</span></div>
+  <div class="bar"><i id="wkbar"></i></div>
+</section>
+
+<style>
+.calh{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.calh h2{font-size:clamp(26px,6vw,32px);flex:1;white-space:nowrap}
+.calh button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);color:var(--acc);font-size:22px}
+.calh button:hover{border-color:var(--acc)}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dow span{text-align:center;color:var(--mute);font-size:13px;padding-bottom:6px}
+.c{min-height:62px;border-radius:12px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--cell);border:1px solid transparent;font-size:13px;line-height:1.25;color:var(--mute);font-variant-numeric:tabular-nums}
+.c b{font:500 20px/1.05 "Cormorant Garamond",Georgia,serif;color:var(--ink);font-variant-numeric:lining-nums}
+.c.wd{background:var(--cwd)}
+.c.out{opacity:.32}
+.c.now{border-color:var(--acc)}
+.c:hover{border-color:var(--line)}.c.now:hover{border-color:var(--hi)}
+.c .tag{color:var(--acc)}
+.c .w{display:none}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--neg);margin-top:4px}
+.dot.g{background:var(--acc)}
+@media(min-width:560px){.c{min-height:80px}.c .w{display:block}.c .dot{display:none}}
+</style>
+<section class="card">
+  <div class="calh"><h2 id="mon">Mois</h2><button id="prev" aria-label="Mois précédent">‹</button><button id="next" aria-label="Mois suivant">›</button></div>
+  <div class="dow"><span>Lu</span><span>Ma</span><span>Me</span><span>Je</span><span>Ve</span><span>Sa</span><span>Di</span></div>
+  <div class="grid" id="grid"></div>
+</section>
+</div>
+</main>
+
+<style>
+footer{max-width:1240px;margin:0 auto;padding:0 20px 34px;color:var(--mute);font-size:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--toast);border:1px solid var(--acc);color:var(--ink);padding:12px 20px;border-radius:999px;z-index:20;max-width:calc(100% - 32px);text-align:center}
+.ov{position:fixed;inset:0;background:var(--ov);backdrop-filter:blur(6px);display:grid;place-items:end center;z-index:10;padding:12px}
+@media(min-width:600px){.ov{place-items:center}}
+.sheet{width:100%;max-width:480px;background:linear-gradient(180deg,var(--s1),var(--s2));border:1px solid var(--line);border-radius:24px;padding:24px;display:grid;gap:18px;max-height:92vh;overflow:auto}
+.sheet h2{font-size:32px}
+.seg,.days,.sty{display:grid;gap:6px}
+.seg{grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:999px;padding:4px;gap:0}
+.days{grid-template-columns:repeat(7,minmax(0,1fr))}
+.sty{grid-template-columns:repeat(5,minmax(0,1fr))}
+.seg label,.days label,.sty label{position:relative}
+.seg input,.days input,.sty input{position:absolute;opacity:0;pointer-events:none}
+.seg span,.days span{display:grid;place-items:center;min-height:42px;border-radius:999px;cursor:pointer;color:var(--mute)}
+.days span{border:1px solid var(--line);border-radius:12px;min-height:44px}
+.seg input:checked+span,.days input:checked+span{background:var(--acc);color:var(--bink);border-color:var(--acc)}
+.sty span{display:grid;justify-items:center;gap:6px;padding:8px 2px;border:1px solid var(--line);border-radius:14px;cursor:pointer;font-size:12px;color:var(--mute)}
+.sty i{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
+.sty input:checked+span{border-color:var(--acc);color:var(--ink);box-shadow:0 0 0 1px var(--acc)}
+.seg input:focus-visible+span,.days input:focus-visible+span,.sty input:focus-visible+span{outline:2px solid var(--hi)}
+.f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lab{margin:0 0 6px;font-size:13px;color:var(--mute)}
+.chk{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--ink);cursor:pointer}
+.chk input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--acc)}
+label.l{display:grid;gap:5px;font-size:13px;color:var(--mute);align-content:end}
+.l input,.l select{background:var(--fld);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 10px;font-size:16px;color:var(--ink);width:100%}
+.l input:focus,.l select:focus{border-color:var(--acc);outline:none}
+.res{margin:0;color:var(--mute)}.res b{color:var(--ink);font-weight:500}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.acts .gold{min-height:46px;margin-left:auto}
+.ghost.warn{color:var(--neg)}
+.acct{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+.acct span{flex:1;overflow-wrap:anywhere}
+</style>
+<footer><p id="sync">Connexion…</p></footer>
+</div>
+<div id="toast" hidden></div>
+
+<div class="ov" id="ed" hidden>
+  <form class="sheet" id="edf" novalidate>
+    <h2 id="edt">Journée</h2>
+    <div class="seg" role="radiogroup" aria-label="Type de journée">
+      <label><input type="radio" name="type" value="work" checked><span>Travail</span></label>
+      <label><input type="radio" name="type" value="off"><span>Congé</span></label>
+      <label><input type="radio" name="type" value="recup"><span>Récup</span></label>
+    </div>
+    <div class="f2" id="edw">
+      <label class="l">Arrivée<input type="time" id="ein" step="60"></label>
+      <label class="l">Départ<input type="time" id="eout" step="60"></label>
+      <label class="l">Début de pause<input type="time" id="epIn" step="60"></label>
+      <label class="l">Fin de pause<input type="time" id="epOut" step="60"></label>
+    </div>
+    <p class="res" id="edr"></p>
+    <div class="acts"><button type="button" class="ghost warn" id="edel">Effacer</button><button type="button" class="ghost" id="ecan">Annuler</button><button class="gold" type="submit">Enregistrer</button></div>
+  </form>
+</div>
+
+<div class="ov" id="st" hidden>
+  <form class="sheet" id="stf" novalidate>
+    <h2>Réglages</h2>
+    <div><p class="lab">Style</p><div class="sty" id="sSty" role="radiogroup" aria-label="Style"></div></div>
+    <div class="f2">
+      <label class="l">Objectif par jour<input type="time" id="sT" step="60"></label>
+      <label class="l">Pause midi par défaut (min)<input type="number" id="sP" min="0" max="240" step="5" inputmode="numeric"></label>
+    </div>
+    <div><p class="lab">Jours qui comptent</p><div class="days" id="sD"></div></div>
+    <div><p class="lab">Solde de départ</p>
+      <div class="f">
+        <label class="l">Signe<select id="sS"><option value="1">+</option><option value="-1">−</option></select></label>
+        <label class="l">Heures<input type="number" id="sH" min="0" max="999" inputmode="numeric"></label>
+        <label class="l">Minutes<input type="number" id="sM" min="0" max="59" inputmode="numeric"></label>
+      </div>
+    </div>
+    <label class="l">Compter à partir du<input type="date" id="sF"></label>
+    <label class="chk" id="sNrow"><input type="checkbox" id="sN"><span>Me prévenir à l’heure de partir et si j’oublie de saisir ma pause</span></label>
+    <div class="acts"><button type="button" class="ghost" id="scan">Annuler</button><button class="gold" type="submit">Enregistrer</button></div>
+    <div class="acct"><span id="who"></span><button type="button" class="ghost" id="logout">Se déconnecter</button></div>
+  </form>
+</div>
+
+<script type="module" src="../app.js"></script>
+</body>
+</html>
