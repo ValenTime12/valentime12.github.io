@@ -1,0 +1,43 @@
+{
+  "id": "./app/",
+  "name": "ValenTime",
+  "short_name": "ValenTime",
+  "description": "Timbre ton arrivée et ton départ, saisis ta pause de midi, vois ton heure de départ prévue et ton solde d’heures.",
+  "lang": "fr",
+  "start_url": "./app/",
+  "scope": "./app/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0a1c17",
+  "theme_color": "#0a1c17",
+  "categories": [
+    "productivity",
+    "business"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
